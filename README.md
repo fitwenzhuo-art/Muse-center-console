@@ -1,4 +1,4 @@
-# MUSE2API
+# Muse Center Console (MUSE2API)
 
 <p align="center">
   <img src="https://img.shields.io/badge/Python-3.10%2B-blue?logo=python" alt="Python Version" />
@@ -8,7 +8,20 @@
   <img src="https://img.shields.io/badge/License-MIT-orange" alt="License" />
 </p>
 
-将 **[muse.ai](https://muse.ai/)** 网页端的前沿多模态能力逆向工程封装为标准的 **OpenAI 兼容 RESTful API**。通过无头浏览器 CDP 协议穿透、热备 WebSocket 隧道复用与动态 Session 管理，原生支持文本对话（2~3 秒级流式首字响应）、文生图、图生图编辑、文生视频、首帧图生视频，并提供多账号池亲和轮转、双层全自动保活（48 小时 VM 续租 + 原生 One-Tap 30/90 天静默免密续签），以及配套 Chrome 一键导号扩展。
+基于 [czg86389-hub/muse2api](https://github.com/czg86389-hub/muse2api) 二次增强的 **Muse 中控台（Muse Center Console）**。将 **[muse.ai](https://muse.ai/)** 网页端的前沿多模态能力逆向工程封装为标准的 **OpenAI 兼容 RESTful API**。通过无头浏览器 CDP 协议穿透、热备 WebSocket 隧道复用与动态 Session 管理，原生支持文本对话（2~3 秒级流式首字响应）、文生图、图生图编辑、文生视频、首帧/多素材参考生视频，并提供多账号池亲和轮转、双层全自动保活（48 小时 VM 续租 + 原生 One-Tap 30/90 天静默免密续签），以及配套 Chrome 一键导号扩展。
+
+---
+
+## 本分支新增能力（`feat/admin-ref-upload`）
+
+- **网页管理面板一键上传参考图 / 参考视频 / 参考音频**：
+  - **在线生视频测试（`POST /v1/videos`）**新增 **🖼 上传参考图**、**🎬 上传参考视频**（MP4/MOV/WebM/3GP，≤120 秒）、**🎵 上传参考音频** 三个上传按钮，并支持直接拖拽文件到虚线框内添加。
+  - **一键插入引用标签**：上传后自动展示缩略图、文件名、体积和有序标签（`@Image1` / `@Video1` / `@Audio1`），**点击标签即可插入提示词光标处**，支持单条移除与一键清空；前端同步校验数量上限（10 个）、单文件上限（40 MiB）与总大小上限（100 MiB）。
+  - **视频模式与多画幅增强**：新增 **参考视频模式（`video_mode`）** 下拉选择（`自动判断` / `编辑参考视频 (edit)` / `续拍参考视频 (extend)`），补全 `16:9` / `9:16` / `1:1` / `4:3` / `3:4` / `21:9` 六种画幅比例，并将提示词框升级为多行输入。
+  - **在线生图测试（`POST /v1/images/tasks`）同步支持多参考图上传**：支持多图选择、拖拽预览与点击 `@ImageN` 插入提示词。
+  - **中英文双语与零依赖构建**：已补齐 `web/js/i18n.js` 英文词条，并通过 `python tools/build_admin.py` 重新编译单文件 `admin.html`。
+
+**English (`feat/admin-ref-upload`):** Adds direct reference media upload controls to the Web Admin Playground (`tab-play.html` / `playground.js`): dedicated **Upload reference image / video / audio** buttons plus drag-and-drop support, live thumbnails, client-side size/count validation (up to 10 files, ≤40 MiB each, ≤100 MiB total), clickable `@ImageN` / `@VideoN` / `@AudioN` prompt insertion tags, a `video_mode` selector (`auto` / `edit` / `extend`), all 6 aspect ratios (`16:9` to `21:9`), and reference image upload for image generation tasks, with updated bilingual i18n and rebuilt `admin.html`.
 
 ---
 
