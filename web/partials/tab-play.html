@@ -1,13 +1,22 @@
   <!-- ==================== 接口测试 ==================== -->
   <section class="tab" id="tab-play">
     <div class="card">
-      <h3>在线生图测试 <span class="tag">POST /v1/images/generations</span></h3>
-      <div class="hint">真实调用 muse.ai 生成，图片约 10–30 秒返回。</div>
+      <h3>在线生图测试 <span class="tag">POST /v1/images/tasks</span></h3>
+      <div class="hint">真实调用 muse.ai 生成，图片约 10–30 秒返回。可上传参考图并在提示词中点击标签插入 <code>@Image1</code> 等引用。</div>
       <div class="row">
         <div style="flex:3"><label>提示词</label>
           <input type="text" id="imgPrompt" value="一只戴宇航头盔的柴犬，赛博朋克风格，霓虹灯背景"></div>
         <div style="max-width:140px"><label>比例</label>
           <select id="imgSize"><option>1:1</option><option>16:9</option><option>9:16</option><option>4:3</option><option>3:4</option></select></div>
+      </div>
+      <div class="ref-box" id="imgRefBox" data-ref-target="img">
+        <div class="ref-bar">
+          <input type="file" id="imgFileImage" accept="image/*" multiple hidden>
+          <button type="button" class="secondary mini" onclick="$('imgFileImage').click()">🖼 上传参考图</button>
+          <button type="button" class="ghost mini" id="imgRefClear" style="display:none" onclick="clearRefs('img')">清空素材</button>
+          <span class="ref-tip">支持拖拽文件到此区域 · 最多 10 个，单个 ≤ 40 MiB</span>
+        </div>
+        <div class="ref-list" id="imgRefList"></div>
       </div>
       <div style="margin-top:12px"><button class="primary-lg" id="imgBtn" onclick="runImage()">开始生成图片</button></div>
       <div class="result" id="imgRes"></div>
@@ -15,14 +24,35 @@
 
     <div class="card">
       <h3>在线生视频测试 <span class="tag">POST /v1/videos</span></h3>
-      <div class="hint">异步任务，一般 60–120 秒完成，页面会自动轮询进度。</div>
+      <div class="hint">异步任务，一般 60–120 秒完成，页面会自动轮询进度。支持上传参考图、参考视频（≤120 秒）和参考音频，点击标签可快速插入 <code>@Image1</code> / <code>@Video1</code> / <code>@Audio1</code>。</div>
       <div class="row">
-        <div style="flex:3"><label>提示词</label>
-          <input type="text" id="vidPrompt" value="一只橙色小猫在草地上慢慢走动，阳光明媚"></div>
+        <div style="flex:3;min-width:260px"><label>提示词</label>
+          <textarea id="vidPrompt" rows="2">一只橙色小猫在草地上慢慢走动，阳光明媚</textarea></div>
+      </div>
+      <div class="row" style="margin-top:10px">
         <div style="max-width:110px"><label>时长(秒)</label>
-          <input type="number" id="vidDur" value="5" min="1" max="30"></div>
-        <div style="max-width:140px"><label>比例</label>
-          <select id="vidSize"><option>16:9</option><option>9:16</option><option>1:1</option></select></div>
+          <input type="number" id="vidDur" value="5" min="4" max="30"></div>
+        <div style="max-width:130px"><label>比例</label>
+          <select id="vidSize"><option>16:9</option><option>9:16</option><option>1:1</option><option>4:3</option><option>3:4</option><option>21:9</option></select></div>
+        <div style="max-width:220px"><label>参考视频模式</label>
+          <select id="vidMode">
+            <option value="">自动判断</option>
+            <option value="edit">编辑参考视频 (edit)</option>
+            <option value="extend">续拍参考视频 (extend)</option>
+          </select></div>
+      </div>
+      <div class="ref-box" id="vidRefBox" data-ref-target="vid">
+        <div class="ref-bar">
+          <input type="file" id="vidFileImage" accept="image/*" multiple hidden>
+          <input type="file" id="vidFileVideo" accept="video/mp4,video/quicktime,video/webm,video/3gpp,.mp4,.mov,.webm,.3gp" multiple hidden>
+          <input type="file" id="vidFileAudio" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac,.aac,.opus" multiple hidden>
+          <button type="button" class="secondary mini" onclick="$('vidFileImage').click()">🖼 上传参考图</button>
+          <button type="button" class="secondary mini" onclick="$('vidFileVideo').click()">🎬 上传参考视频</button>
+          <button type="button" class="secondary mini" onclick="$('vidFileAudio').click()">🎵 上传参考音频</button>
+          <button type="button" class="ghost mini" id="vidRefClear" style="display:none" onclick="clearRefs('vid')">清空素材</button>
+          <span class="ref-tip">支持拖拽文件到此区域 · 最多 10 个，单个 ≤ 40 MiB，合计 ≤ 100 MiB</span>
+        </div>
+        <div class="ref-list" id="vidRefList"></div>
       </div>
       <div style="margin-top:12px"><button class="primary-lg" id="vidBtn" onclick="runVideo()">开始生成视频</button></div>
       <div class="result" id="vidRes"></div>
